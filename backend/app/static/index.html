@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TG Fit Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">💪</div>
+        <div>
+          <div class="title">TG Fit</div>
+          <div class="subtitle" id="subtitle">Mini App</div>
+        </div>
+      </div>
+      <div class="auth">
+        <button id="btnTgLogin" class="btn primary">Войти через Telegram</button>
+        <button id="btnDevLogin" class="btn ghost">DEV</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- PROFILE -->
+      <section class="screen" id="screen-profile">
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="h">Профиль</div>
+              <div class="p" id="statusText">Статус: не авторизован</div>
+            </div>
+            <button id="btnMe" class="btn ghost">Кто я</button>
+          </div>
+          <div class="profileRow">
+            <div class="avatar" id="avatar">🙂</div>
+            <div class="profileInfo">
+              <div class="name" id="meName">—</div>
+              <div class="small" id="meId">—</div>
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metricLabel">Streak</div>
+              <div class="metricValue" id="streakVal">—</div>
+            </div>
+            <div class="metric">
+              <div class="metricLabel">Тренировок в мес.</div>
+              <div class="metricValue" id="myMonthCount">—</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="btnStreak" class="btn secondary">Обновить streak</button>
+            <button id="btnMyMonth" class="btn secondary">Моя статистика</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORKOUTS -->
+      <section class="screen hidden" id="screen-workouts">
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="h">Тренировка</div>
+              <div class="p">Быстрый старт и завершение (учитывается в топе)</div>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="tile">
+              <div class="tileTitle">Сессия</div>
+              <div class="tileBody">
+                <button id="btnStart" class="btn primary w100">Начать</button>
+                <button id="btnFinish" class="btn danger w100">Завершить</button>
+                <button id="btnRepeatLast" class="btn ghost w100">Повторить прошлую</button>
+                <div class="small">Session ID</div>
+                <input id="sessionId" class="input" placeholder="session_id" />
+              </div>
+            </div>
+            <div class="tile">
+              <div class="tileTitle">Лог подходов</div>
+              <div class="tileBody">
+                <input id="setExerciseId" class="input" placeholder="Exercise ID" />
+                <div class="row">
+                  <input id="setNo" class="input" placeholder="Set #" style="max-width:110px" />
+                  <input id="setWeight" class="input" placeholder="Weight" style="max-width:140px" />
+                  <input id="setReps" class="input" placeholder="Reps" style="max-width:120px" />
+                </div>
+                <button id="btnAddSet" class="btn secondary w100">Записать подход</button>
+                <div class="small">PR</div>
+                <div class="row">
+                  <input id="prExerciseId" class="input" placeholder="Exercise ID" />
+                  <button id="btnPR" class="btn ghost">PR</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <pre id="workoutsOut" class="out"></pre>
+        </div>
+      </section>
+
+      <!-- PLAN -->
+      <section class="screen hidden" id="screen-plan">
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="h">План</div>
+              <div class="p">Упражнения → шаблоны тренировок → старт по шаблону</div>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="tile">
+              <div class="tileTitle">Упражнения</div>
+              <div class="tileBody">
+                <input id="exName" class="input" placeholder="Название упражнения" />
+                <input id="exYoutube" class="input" placeholder="YouTube URL (опционально)" />
+                <div class="row">
+                  <button id="btnAddEx" class="btn primary">Добавить</button>
+                  <button id="btnListEx" class="btn secondary">Список</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tile">
+              <div class="tileTitle">Шаблоны</div>
+              <div class="tileBody">
+                <div class="row">
+                  <button id="btnCreateTemplate" class="btn primary">Создать шаблон</button>
+                  <button id="btnListTemplates" class="btn secondary">Список</button>
+                </div>
+                <input id="templateId" class="input" placeholder="Template ID" />
+                <input id="exerciseId" class="input" placeholder="Exercise ID" />
+                <div class="row">
+                  <input id="plannedSets" class="input" placeholder="Sets" style="max-width:110px" />
+                  <input id="plannedReps" class="input" placeholder="Reps (8-10)" style="max-width:160px" />
+                </div>
+                <button id="btnAddToTemplate" class="btn secondary w100">Добавить упражнение в шаблон</button>
+                <button id="btnStartFromTemplate" class="btn ghost w100">Старт по шаблону → в Тренировку</button>
+              </div>
+            </div>
+          </div>
+
+          <pre id="planOut" class="out"></pre>
+        </div>
+      </section>
+
+      <!-- FRIENDS -->
+      <section class="screen hidden" id="screen-friends">
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="h">Друзья</div>
+              <div class="p">Приглашения и список друзей</div>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="tile">
+              <div class="tileTitle">Пригласить</div>
+              <div class="tileBody">
+                <button id="btnInvite" class="btn primary w100">Создать invite code</button>
+                <div class="small">Поделись кодом с другом</div>
+                <input id="inviteOut" class="input" placeholder="invite code появится тут" readonly />
+              </div>
+            </div>
+            <div class="tile">
+              <div class="tileTitle">Принять</div>
+              <div class="tileBody">
+                <input id="inviteIn" class="input" placeholder="вставь invite code" />
+                <button id="btnAccept" class="btn secondary w100">Принять</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="btnFriendsList" class="btn ghost">Список друзей</button>
+          </div>
+
+          <pre id="friendsOut" class="out"></pre>
+        </div>
+      </section>
+
+      <!-- TOP -->
+      <section class="screen hidden" id="screen-top">
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="h">ТОП друзей</div>
+              <div class="p">Лидерборд по количеству тренировок за месяц</div>
+            </div>
+            <button id="btnTopRefresh" class="btn secondary">Обновить</button>
+          </div>
+
+          <div class="leaderboard" id="leaderboard"></div>
+
+          <pre id="topOut" class="out"></pre>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottomNav">
+      <button class="navItem active" data-screen="profile"><span>👤</span><small>Профиль</small></button>
+      <button class="navItem" data-screen="workouts"><span>🏋️</span><small>Треня</small></button>
+      <button class="navItem" data-screen="plan"><span>🗓️</span><small>План</small></button>
+      <button class="navItem" data-screen="friends"><span>👥</span><small>Друзья</small></button>
+      <button class="navItem" data-screen="top"><span>🏆</span><small>ТОП</small></button>
+    </nav>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
